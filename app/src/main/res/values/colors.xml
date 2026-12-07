@@ -35,4 +35,7 @@
     <color name="caja_subtexto">@color/texto_2</color>
     <color name="caja_fondo">@color/fondo_2</color>
 
+    <!-- barra inferior -->
+    <color name="nav_fondo">@color/caja_fondo</color>
+
 </resources>

@@ -2,7 +2,9 @@ package com.example.proyeiot;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
+import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -11,7 +13,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class AjustesActivity extends AppCompatActivity {
 
@@ -25,6 +31,8 @@ public class AjustesActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
             return insets;
         });
+
+        cargarFoto();
 
         findViewById(R.id.btnAjustesPerfil).setOnClickListener(this::gohome);
         findViewById(R.id.btnAcercade).setOnClickListener(this::goacercade);
@@ -56,6 +64,28 @@ public class AjustesActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    void cargarFoto() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+
+        ImageView ivFoto = findViewById(R.id.ivFotoAjustes);
+
+        FirebaseFirestore.getInstance().collection("usuarios")
+                .document(user.getUid())
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (isFinishing() || isDestroyed()) return;
+
+                    String base64 = doc.getString("fotoBase64");
+                    if (base64 != null && !base64.isEmpty()) {
+                        byte[] bytes = Base64.decode(base64, Base64.NO_WRAP);
+                        Glide.with(this).load(bytes).centerCrop().into(ivFoto);
+                    } else if (user.getPhotoUrl() != null) {
+                        Glide.with(this).load(user.getPhotoUrl()).centerCrop().into(ivFoto);
+                    }
+                });
     }
 
     void gohome(View v) {

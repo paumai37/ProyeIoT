@@ -86,9 +86,6 @@ public class cajasActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) { }
         });
 
-        // Campana de arriba a la derecha
-        findViewById(R.id.ivCampana).setOnClickListener(v ->
-                Toast.makeText(this, "Notificaciones", Toast.LENGTH_SHORT).show());
 
         // Barra inferior
         BottomNavigationView nav = findViewById(R.id.bottomNav);

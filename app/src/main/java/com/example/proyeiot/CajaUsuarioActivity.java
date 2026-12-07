@@ -128,5 +128,8 @@ public class CajaUsuarioActivity extends AppCompatActivity {
                     })
                     .addOnFailureListener(this, e -> tvNombre.setText("Sin nombre"));
         }
+
+        // Si hay muchos usuarios, solo se ven los primeros y sale "Ver más"
+        VerMasHelper.aplicar(this, contUsuarios, 5);
     }
 }

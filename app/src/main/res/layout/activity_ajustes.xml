@@ -30,6 +30,13 @@
                 android:gravity="center"
                 android:text="👤"
                 android:textSize="56sp" />
+
+            <ImageView
+                android:id="@+id/ivFotoAjustes"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Foto de perfil"
+                android:scaleType="centerCrop" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -149,6 +156,7 @@
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:backgroundTint="@color/nav_fondo"
         app:menu="@menu/menu_inferior" />
 
 </LinearLayout>

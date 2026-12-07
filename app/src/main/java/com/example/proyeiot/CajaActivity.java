@@ -1,10 +1,13 @@
 package com.example.proyeiot;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.widget.ImageView;
@@ -62,6 +65,9 @@ public class CajaActivity extends AppCompatActivity {
     private SwitchCompat switchBloquear;
     private volatile boolean recibiendoDatos = false;
 
+    // Cuántas filas se ven antes de pulsar "Ver más"
+    private static final int MAX_VISIBLES = 5;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -74,6 +80,13 @@ public class CajaActivity extends AppCompatActivity {
         });
 
         db = FirebaseFirestore.getInstance();
+
+        // Permiso de notificaciones (Android 13+)
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
+        }
 
         // Datos que vienen de la lista de cajas
         cajaId = getIntent().getStringExtra("cajaId");
@@ -113,6 +126,12 @@ public class CajaActivity extends AppCompatActivity {
                     ultimoUid = mensaje.substring(4);
                     Toast.makeText(CajaActivity.this,
                             "Tarjeta: " + mensaje.substring(4), Toast.LENGTH_SHORT).show();
+
+                    // Notificación: alguien ha abierto la caja con el NFC
+                    NotificacionHelper.avisarApertura(
+                            CajaActivity.this,
+                            ((TextView) findViewById(R.id.tvNombreCaja)).getText().toString(),
+                            mensaje.substring(4));
                 }
 
                 if (mensaje.startsWith("dist:")) {
@@ -418,6 +437,9 @@ public class CajaActivity extends AppCompatActivity {
                     })
                     .addOnFailureListener(this, e -> tvNombre.setText("Sin nombre"));
         }
+
+        // Si hay muchos usuarios, solo se ven los primeros y sale "Ver más"
+        VerMasHelper.aplicar(this, contUsuarios, MAX_VISIBLES);
     }
 
     // ------------------------------------------------------------------
@@ -638,6 +660,9 @@ public class CajaActivity extends AppCompatActivity {
                             btnFoto.setOnClickListener(v -> verFoto(fotoId));
                         }
                     }
+
+                    // Si hay muchos registros, solo se ven los primeros y sale "Ver más"
+                    VerMasHelper.aplicar(this, contRegistro, MAX_VISIBLES);
                 })
                 .addOnFailureListener(this, e ->
                         Toast.makeText(this, "Error en el registro: " + e.getMessage(),

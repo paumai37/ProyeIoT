@@ -34,7 +34,7 @@
         app:layout_constraintStart_toStartOf="@id/glStart"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Avatar (el mismo que en Ajustes) -->
+    <!-- Avatar (toca para cambiar la foto) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/ivAvatar"
         android:layout_width="130dp"
@@ -54,20 +54,39 @@
             android:gravity="center"
             android:text="👤"
             android:textSize="56sp" />
+
+        <ImageView
+            android:id="@+id/ivFotoPerfil"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Foto de perfil"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tvCambiarFoto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Toca para cambiar la foto"
+        android:textColor="@color/texto_sub"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivAvatar" />
 
     <!-- Tarjeta con los datos -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardDatos"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="24dp"
         app:cardBackgroundColor="#2B2E33"
         app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         app:layout_constraintEnd_toEndOf="@id/glEnd"
         app:layout_constraintStart_toStartOf="@id/glStart"
-        app:layout_constraintTop_toBottomOf="@id/ivAvatar"
+        app:layout_constraintTop_toBottomOf="@id/tvCambiarFoto"
         app:strokeWidth="0dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout

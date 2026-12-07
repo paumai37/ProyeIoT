@@ -116,6 +116,7 @@
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:backgroundTint="@color/nav_fondo"
         app:menu="@menu/menu_inferior" />
 
 </LinearLayout>
