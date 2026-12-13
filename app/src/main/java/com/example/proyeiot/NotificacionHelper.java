@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -18,6 +19,16 @@ public class NotificacionHelper {
     private static final String CANAL = "aperturas";
 
     public static void avisarApertura(Context ctx, String nombreCaja, String tarjeta) {
+
+        //Switch de ajustes de mostrar notificaciones
+        SharedPreferences prefs = ctx.getSharedPreferences("AjustesApp", Context.MODE_PRIVATE);
+        boolean notisActivadas = prefs.getBoolean("notificaciones", true);
+
+        if (!notisActivadas) {
+            return; // Si están desactivadas, sale sin enviar la notificación
+        }
+
+
         // En Android 13+ hace falta el permiso de notificaciones
         if (Build.VERSION.SDK_INT >= 33
                 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
