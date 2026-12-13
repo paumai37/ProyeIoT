@@ -6,9 +6,11 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.widget.SeekBar;
+import android.widget.Switch;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 
 public class ConfigActivity extends AppCompatActivity {
 
@@ -56,6 +58,21 @@ public class ConfigActivity extends AppCompatActivity {
                 finish();
             }
         });
+
+        Switch switchTema = findViewById(R.id.switch2);
+        boolean modoOscuroGuardado = prefs.getBoolean("modo_oscuro", false);
+
+        // Establecer el estado inicial del switch
+        switchTema.setChecked(modoOscuroGuardado);
+
+        // Escuchar los cambios del switch
+        switchTema.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            // Guardar la preferencia
+            prefs.edit().putBoolean("modo_oscuro", isChecked).apply();
+
+            // Aplicar el tema inmediatamente
+            aplicarTema(isChecked);
+        });
     }
 
     // Ajusta la escala del texto de Android según el paso del SeekBar
@@ -72,5 +89,13 @@ public class ConfigActivity extends AppCompatActivity {
         Configuration config = context.getResources().getConfiguration();
         config.fontScale = escala;
         context.getResources().updateConfiguration(config, context.getResources().getDisplayMetrics());
+    }
+
+    public static void aplicarTema(boolean modoOscuro) {
+        if (modoOscuro) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        }
     }
 }

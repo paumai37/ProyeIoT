@@ -25,8 +25,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
+
+
         SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
         ConfigActivity.aplicarEscalaTexto(this, prefs.getInt("paso_fuente", 1));
+        ConfigActivity.aplicarTema(prefs.getBoolean("modo_oscuro", false));
 
         super.onCreate(savedInstanceState);
 
