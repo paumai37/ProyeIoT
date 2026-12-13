@@ -1,6 +1,7 @@
 package com.example.proyeiot;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -25,6 +26,10 @@ public class CajaUsuarioActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
+        ConfigActivity.aplicarEscalaTexto(this, prefs.getInt("paso_fuente", 1));
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_caja_usuario);

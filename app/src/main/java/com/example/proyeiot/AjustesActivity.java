@@ -1,6 +1,7 @@
 package com.example.proyeiot;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
@@ -23,6 +24,10 @@ public class AjustesActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
+        ConfigActivity.aplicarEscalaTexto(this, prefs.getInt("paso_fuente", 1));
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_ajustes);
@@ -36,6 +41,8 @@ public class AjustesActivity extends AppCompatActivity {
 
         findViewById(R.id.btnAjustesPerfil).setOnClickListener(this::gohome);
         findViewById(R.id.btnAcercade).setOnClickListener(this::goacercade);
+        findViewById(R.id.btnAjustesApp).setOnClickListener(this::goconfig);
+
 
         BottomNavigationView nav = findViewById(R.id.bottomNav);
         nav.setSelectedItemId(R.id.nav_ajustes);
@@ -96,6 +103,12 @@ public class AjustesActivity extends AppCompatActivity {
 
     void goacercade(View v) {
         startActivity(new Intent(AjustesActivity.this, AcercadeActivity.class));
+        overridePendingTransition(0, 0);
+        finish();
+    }
+
+    void goconfig(View v) {
+        startActivity(new Intent(AjustesActivity.this, ConfigActivity.class));
         overridePendingTransition(0, 0);
         finish();
     }

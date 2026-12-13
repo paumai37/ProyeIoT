@@ -2,6 +2,7 @@ package com.example.proyeiot;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
@@ -70,6 +71,10 @@ public class CajaActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
+        ConfigActivity.aplicarEscalaTexto(this, prefs.getInt("paso_fuente", 1));
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_caja);

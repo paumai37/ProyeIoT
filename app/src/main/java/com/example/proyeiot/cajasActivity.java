@@ -2,6 +2,7 @@ package com.example.proyeiot;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -58,6 +59,10 @@ public class cajasActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
+        ConfigActivity.aplicarEscalaTexto(this, prefs.getInt("paso_fuente", 1));
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_cajas);
