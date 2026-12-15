@@ -10,6 +10,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
 import android.widget.ImageView;
 import android.util.Log;
@@ -172,7 +174,7 @@ public class CajaActivity extends AppCompatActivity {
                     return;
                 }
 
-                guardarFoto(ajustarTamano(jpeg, bmp));
+                new Handler(Looper.getMainLooper()).postDelayed(CajaActivity.this::cargarRegistro, 5000);
 
                 ImageView iv = new ImageView(CajaActivity.this);
                 iv.setImageBitmap(bmp);
