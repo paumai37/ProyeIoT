@@ -73,6 +73,12 @@ public class ConfigActivity extends AppCompatActivity {
             }
         });
 
+        findViewById(R.id.btnVolverFlecha).setOnClickListener(v -> {
+            startActivity(new Intent(ConfigActivity.this, AjustesActivity.class));
+            overridePendingTransition(0, 0);
+            finish();
+        });
+
         Switch switchTema = findViewById(R.id.switch2);
         boolean modoOscuroGuardado = prefs.getBoolean("modo_oscuro", false);
 
@@ -97,20 +103,6 @@ public class ConfigActivity extends AppCompatActivity {
         // Guardar el estado cuando cambia el switch
         switchNotis.setOnCheckedChangeListener((buttonView, isChecked) -> {
             prefs.edit().putBoolean("notificaciones", isChecked).apply();
-        });
-
-        findViewById(R.id.button).setOnClickListener(v -> {
-            // Cerrar la sesión de Firebase
-            FirebaseAuth.getInstance().signOut();
-
-            // Redirigir a MainActivity (pantalla de Login)
-            Intent intent = new Intent(ConfigActivity.this, MainActivity.class);
-            // Limpiar el historial para que no pueda volver atrás sin iniciar sesión
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-
-            startActivity(intent);
-            overridePendingTransition(0, 0);
-            finish();
         });
     }
 

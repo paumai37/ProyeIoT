@@ -29,14 +29,13 @@ public class AcercadeActivity extends AppCompatActivity {
             return insets;
         });
 
-        findViewById(R.id.btnVolver).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(AcercadeActivity.this, AjustesActivity.class));
-                overridePendingTransition(0, 0);
-                finish();
-            }
-        });
+        View.OnClickListener volverAjustes = v -> {
+            startActivity(new Intent(AcercadeActivity.this, AjustesActivity.class));
+            overridePendingTransition(0, 0);
+            finish();
+        };
+
+        findViewById(R.id.btnVolverFlecha).setOnClickListener(volverAjustes);
 
         // Botón atrás del móvil -> Ajustes
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -47,6 +46,8 @@ public class AcercadeActivity extends AppCompatActivity {
                 finish();
             }
         });
+
+
 
     }
 }
