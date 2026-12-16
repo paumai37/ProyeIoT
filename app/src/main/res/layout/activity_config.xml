@@ -126,15 +126,16 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Modo oscuro"
+                            android:text="Seleccionar tema"
                             android:textColor="@color/texto_cajas" />
 
-                        <Switch
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch2"
                             android:layout_width="wrap_content"
                             android:layout_height="48dp"
-                            android:thumbTint="@color/boton_fondo"
-                            android:trackTint="@color/texto_sub" />
+                            app:thumbIconTint="@color/color_negro"
+                            app:thumbTint="@color/boton_fondo"
+                            app:trackTint="@color/texto_sub" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
