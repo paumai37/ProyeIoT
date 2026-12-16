@@ -6,13 +6,12 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Cabecera -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="16dp"
         android:paddingVertical="16dp">
 
         <ImageButton
@@ -22,7 +21,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Volver atrás"
             android:src="@android:drawable/ic_menu_revert"
-            app:tint="@color/texto_1" />
+            app:tint="@color/texto_cajas" />
 
         <TextView
             android:id="@+id/TituloConfig"
@@ -30,7 +29,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Configuración" />
+            android:text="Configuración"
+            android:textColor="@color/texto_cajas" />
     </LinearLayout>
 
     <ScrollView
@@ -42,22 +42,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="16dp"
             android:paddingBottom="24dp">
-
-            <TextView
-                style="@style/subtitulo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginBottom="8dp"
-                android:text="Apariencia" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/fondo_2"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -65,29 +57,30 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingHorizontal="20dp"
-                    android:paddingVertical="12dp">
+                    android:paddingHorizontal="24dp"
+                    android:paddingVertical="16dp">
 
                     <TextView
                         android:id="@+id/Titulo_Fuente"
-                        style="@style/texto"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Tamaño de fuente" />
+                        android:text="Tamaño de fuente"
+                        android:textColor="@color/texto_cajas"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingVertical="8dp">
+                        android:orientation="horizontal">
 
                         <TextView
-                            style="@style/texto"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="A"
+                            android:textColor="@color/texto_cajas"
                             android:textSize="13sp" />
 
                         <SeekBar
@@ -100,58 +93,21 @@
                             android:thumbTint="@color/boton_fondo" />
 
                         <TextView
-                            style="@style/texto"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="A"
+                            android:textColor="@color/texto_cajas"
                             android:textSize="24sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:alpha="0.4"
-                        android:background="@color/texto_sub" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:minHeight="56dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/TemaConfig"
-                            style="@style/texto"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Modo oscuro" />
-
-                        <Switch
-                            android:id="@+id/switch2"
-                            android:layout_width="wrap_content"
-                            android:layout_height="48dp"
-                            android:thumbTint="@color/boton_fondo"
-                            android:trackTint="@color/texto_sub" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                style="@style/subtitulo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:text="Notificaciones" />
-
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 app:cardBackgroundColor="@color/fondo_2"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -159,17 +115,55 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="64dp"
+                    android:minHeight="76dp"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="20dp">
+                    android:paddingHorizontal="24dp">
 
                     <TextView
-                        android:id="@+id/NotisConfig"
-                        style="@style/texto"
+                        android:id="@+id/TemaConfig"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Recibir avisos" />
+                        android:text="Modo oscuro"
+                        android:textColor="@color/texto_cajas"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <Switch
+                        android:id="@+id/switch2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:thumbTint="@color/boton_fondo"
+                        android:trackTint="@color/texto_sub" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/fondo_2"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="76dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="24dp">
+
+                    <TextView
+                        android:id="@+id/NotisConfig"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Notificaciones"
+                        android:textColor="@color/texto_cajas"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
 
                     <Switch
                         android:id="@+id/switch1"
