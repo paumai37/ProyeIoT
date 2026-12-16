@@ -31,7 +31,7 @@ public class AcercadeActivity extends AppCompatActivity {
 
         View.OnClickListener volverAjustes = v -> {
             startActivity(new Intent(AcercadeActivity.this, AjustesActivity.class));
-            overridePendingTransition(0, 0);
+            overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
             finish();
         };
 
@@ -42,7 +42,7 @@ public class AcercadeActivity extends AppCompatActivity {
             @Override
             public void handleOnBackPressed() {
                 startActivity(new Intent(AcercadeActivity.this, AjustesActivity.class));
-                overridePendingTransition(0, 0);
+                overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
                 finish();
             }
         });

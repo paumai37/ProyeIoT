@@ -195,6 +195,15 @@ public class CajaActivity extends AppCompatActivity {
 
 
 
+        // Botón atrás del móvil -> lista de cajas, con animación
+        getOnBackPressedDispatcher().addCallback(this,
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        cerrar();
+                    }
+                });
+
         // Barra inferior
         BottomNavigationView nav = findViewById(R.id.bottomNav);
         nav.setSelectedItemId(R.id.nav_cajas);   // antes del listener, para no dispararlo
@@ -211,7 +220,7 @@ public class CajaActivity extends AppCompatActivity {
                 overridePendingTransition(0, 0);
                 finish();
             } else if (id == R.id.nav_cajas) {
-                finish();   // vuelve a la lista de cajas
+                cerrar();   // vuelve a la lista de cajas
             }
             return true;
         });
@@ -674,5 +683,10 @@ public class CajaActivity extends AppCompatActivity {
                 .addOnFailureListener(this, e ->
                         Toast.makeText(this, "Error en el registro: " + e.getMessage(),
                                 Toast.LENGTH_LONG).show());
+    }
+
+    private void cerrar() {
+        finish();
+        overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
     }
 }

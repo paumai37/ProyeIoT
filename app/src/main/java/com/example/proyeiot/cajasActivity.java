@@ -239,7 +239,15 @@ public class cajasActivity extends AppCompatActivity {
                     nombres.clear();
 
                     if (snap.isEmpty()) {
-                        Toast.makeText(this, "No tienes cajas asignadas", Toast.LENGTH_SHORT).show();
+                        TextView vacio = new TextView(this);
+                        vacio.setText("Aún no tienes cajas.\nPulsa + para añadir una.");
+                        vacio.setTextSize(18);
+                        vacio.setGravity(android.view.Gravity.CENTER);
+                        int p = (int) (48 * getResources().getDisplayMetrics().density);
+                        vacio.setPadding(p / 2, p, p / 2, p);
+                        cont.addView(vacio, new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT));
                         return;
                     }
 
@@ -282,6 +290,7 @@ public class cajasActivity extends AppCompatActivity {
             i.putExtra("cajaNombre", caja.nombre);
             i.putExtra("rol", caja.rol);
             startActivity(i);
+            overridePendingTransition(R.anim.entrar_derecha, R.anim.salir_izquierda);
         };
         fila.setOnClickListener(abrir);                               // pulsar la tarjeta
         fila.findViewById(R.id.btnAcceder).setOnClickListener(abrir); // pulsar el botón

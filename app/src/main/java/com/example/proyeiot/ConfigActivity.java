@@ -68,14 +68,14 @@ public class ConfigActivity extends AppCompatActivity {
             @Override
             public void handleOnBackPressed() {
                 startActivity(new Intent(ConfigActivity.this, AjustesActivity.class));
-                overridePendingTransition(0, 0);
+                overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
                 finish();
             }
         });
 
         findViewById(R.id.btnVolverFlecha).setOnClickListener(v -> {
             startActivity(new Intent(ConfigActivity.this, AjustesActivity.class));
-            overridePendingTransition(0, 0);
+            overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
             finish();
         });
 

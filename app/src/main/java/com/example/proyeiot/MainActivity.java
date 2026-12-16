@@ -36,7 +36,7 @@ public class MainActivity extends AppCompatActivity {
         // Si ya hay sesión guardada, saltar el login
         FirebaseUser actual = FirebaseAuth.getInstance().getCurrentUser();
         if (actual != null) {
-            startActivity(new Intent(this, MapActivity.class));
+            startActivity(new Intent(this, cajasActivity.class));
             overridePendingTransition(0, 0);
             finish();
             return;   // importante: no seguir cargando el login
@@ -93,17 +93,17 @@ public class MainActivity extends AppCompatActivity {
                                         .setDisplayName(nombre)
                                         .build())
                                 .addOnCompleteListener(t ->
-                                        guardarUsuario(user, nombreFinal, this::irAlMapa));
+                                        guardarUsuario(user, nombreFinal, this::irACajas));
                     } else {
-                        guardarUsuario(user, nombreFinal, this::irAlMapa);
+                        guardarUsuario(user, nombreFinal, this::irACajas);
                     }
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
-    void irAlMapa() {
-        startActivity(new Intent(MainActivity.this, MapActivity.class));
+    void irACajas() {
+        startActivity(new Intent(MainActivity.this, cajasActivity.class));
         overridePendingTransition(0, 0);
         finish();
     }
@@ -157,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 guardarUsuario(user, user != null ? user.getDisplayName() : null, () -> {
-                    startActivity(new Intent(MainActivity.this, HomeActivity.class));
+                    startActivity(new Intent(MainActivity.this, cajasActivity.class));
                     overridePendingTransition(0, 0);
                     finish();
                 });

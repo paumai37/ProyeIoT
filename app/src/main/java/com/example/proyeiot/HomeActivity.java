@@ -55,9 +55,9 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-                    v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-                    return insets;
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
         });
 
         findViewById(R.id.btnClose).setOnClickListener(this::CloseSesion);
@@ -77,7 +77,7 @@ public class HomeActivity extends AppCompatActivity {
             @Override
             public void handleOnBackPressed() {
                 startActivity(new Intent(HomeActivity.this, AjustesActivity.class));
-                overridePendingTransition(0, 0);
+                overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
                 finish();
             }
         });
@@ -92,7 +92,7 @@ public class HomeActivity extends AppCompatActivity {
 
     void volver(View v) {
         startActivity(new Intent(HomeActivity.this, AjustesActivity.class));
-        overridePendingTransition(0, 0);
+        overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);
         finish();
     }
 

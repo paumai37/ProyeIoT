@@ -97,19 +97,19 @@ public class AjustesActivity extends AppCompatActivity {
 
     void gohome(View v) {
         startActivity(new Intent(AjustesActivity.this, HomeActivity.class));
-        overridePendingTransition(0, 0);
+        overridePendingTransition(R.anim.entrar_derecha, R.anim.salir_izquierda);
         finish();
     }
 
     void goacercade(View v) {
         startActivity(new Intent(AjustesActivity.this, AcercadeActivity.class));
-        overridePendingTransition(0, 0);
+        overridePendingTransition(R.anim.entrar_derecha, R.anim.salir_izquierda);
         finish();
     }
 
     void goconfig(View v) {
         startActivity(new Intent(AjustesActivity.this, ConfigActivity.class));
-        overridePendingTransition(0, 0);
+        overridePendingTransition(R.anim.entrar_derecha, R.anim.salir_izquierda);
         finish();
     }
 }
