@@ -78,7 +78,16 @@ public class AjustesActivity extends AppCompatActivity {
         if (user == null) return;
 
         ImageView ivFoto = findViewById(R.id.ivFotoAjustes);
+        SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
 
+        // 1. CARGA INSTANTÁNEA DESDE LA MEMORIA DEL TELÉFONO (0 ms, sin poppeo)
+        String fotoLocal = prefs.getString("fotoBase64_local", null);
+        if (fotoLocal != null && !fotoLocal.isEmpty()) {
+            byte[] bytes = Base64.decode(fotoLocal, Base64.NO_WRAP);
+            Glide.with(this).load(bytes).centerCrop().into(ivFoto);
+        }
+
+        // 2. Consulta a Firestore en segundo plano por si el usuario cambió su foto
         FirebaseFirestore.getInstance().collection("usuarios")
                 .document(user.getUid())
                 .get()
@@ -87,6 +96,9 @@ public class AjustesActivity extends AppCompatActivity {
 
                     String base64 = doc.getString("fotoBase64");
                     if (base64 != null && !base64.isEmpty()) {
+                        // Guardar la foto en memoria local para la próxima vez que entre
+                        prefs.edit().putString("fotoBase64_local", base64).apply();
+
                         byte[] bytes = Base64.decode(base64, Base64.NO_WRAP);
                         Glide.with(this).load(bytes).centerCrop().into(ivFoto);
                     } else if (user.getPhotoUrl() != null) {
@@ -94,7 +106,6 @@ public class AjustesActivity extends AppCompatActivity {
                     }
                 });
     }
-
     void gohome(View v) {
         startActivity(new Intent(AjustesActivity.this, HomeActivity.class));
         overridePendingTransition(R.anim.entrar_derecha, R.anim.salir_izquierda);

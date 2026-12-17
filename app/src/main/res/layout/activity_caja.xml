@@ -49,31 +49,45 @@
                 app:layout_constraintTop_toTopOf="@id/tvNombreCaja"
                 app:tint="@color/fondo_3" />
 
-            <!-- Bloquear -->
             <TextView
-                android:id="@+id/tvBloquearLabel"
-                android:layout_width="0dp"
+                android:id="@+id/tvNotisLabel"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:gravity="end"
-                android:text="Desbloquear caja"
+                android:text="Notificaciones"
                 android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvNombreCaja" />
 
             <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switchBloquear"
-                android:layout_width="0dp"
+                android:id="@+id/switchNotisCaja"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="end|center_vertical"
-                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvNotisLabel"
+                app:thumbTint="@color/boton_fondo"
+                app:trackTint="@color/fondo_2" />
+
+            <!-- Bloquear (Arriba a la derecha) -->
+            <TextView
+                android:id="@+id/tvBloquearLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Desbloquear caja"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvNombreCaja" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchBloquear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvBloquearLabel"
                 app:thumbTint="@color/boton_fondo"
                 app:trackTint="@color/fondo_2" />
 
-            <!-- Escucha del sensor (UDP) -->
 
             <!-- Descripción: el pincel va pegado al título -->
             <TextView

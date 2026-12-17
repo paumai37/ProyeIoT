@@ -137,6 +137,7 @@ public class CajaActivity extends AppCompatActivity {
                     // Notificación: alguien ha abierto la caja con el NFC
                     NotificacionHelper.avisarApertura(
                             CajaActivity.this,
+                            cajaId,
                             ((TextView) findViewById(R.id.tvNombreCaja)).getText().toString(),
                             mensaje.substring(4));
                 }
@@ -147,6 +148,10 @@ public class CajaActivity extends AppCompatActivity {
                         if (distancia < 6) {
                             Toast.makeText(CajaActivity.this, "Caja cerrada", Toast.LENGTH_SHORT).show();
                         }
+
+                        String nombreCaja = ((TextView) findViewById(R.id.tvNombreCaja)).getText().toString();
+                        NotificacionHelper.avisarCierre(CajaActivity.this, cajaId, nombreCaja);
+
                     } catch (NumberFormatException e) {
                         Toast.makeText(CajaActivity.this, "error en caja", Toast.LENGTH_SHORT).show();
                     }
@@ -224,6 +229,27 @@ public class CajaActivity extends AppCompatActivity {
             }
             return true;
         });
+
+
+        // Interruptor de Notificaciones de esta caja
+        // Interruptor de Notificaciones de esta caja
+        SwitchCompat swNotis = findViewById(R.id.switchNotisCaja);
+
+        // Quita el 'SharedPreferences' del principio porque la variable 'prefs' ya existe
+        boolean notisActivas = prefs.getBoolean("notif_caja_" + cajaId, true);
+
+        // Establecer valor inicial y texto ON/OFF
+        swNotis.setOnCheckedChangeListener(null);
+        swNotis.setChecked(notisActivas);
+        swNotis.setText(notisActivas ? "ON" : "OFF");
+
+        // Escuchar cambios
+        swNotis.setOnCheckedChangeListener((b, nuevo) -> {
+            swNotis.setText(nuevo ? "ON" : "OFF");
+            prefs.edit().putBoolean("notif_caja_" + cajaId, nuevo).apply();
+        });
+
+
     }
 
 
@@ -632,12 +658,19 @@ public class CajaActivity extends AppCompatActivity {
     }
 
     // Últimos 20 accesos, el más reciente primero
+    // Últimos 20 accesos en tiempo real, el más reciente primero
     private void cargarRegistro() {
+        if (cajaId == null) return;
+
         db.collection("cajas").document(cajaId).collection("registros")
                 .orderBy("fecha", Query.Direction.DESCENDING)
                 .limit(20)
-                .get()
-                .addOnSuccessListener(this, snap -> {
+                .addSnapshotListener(this, (snap, error) -> {
+                    if (error != null || snap == null) {
+                        Toast.makeText(this, "Error en el registro: " + (error != null ? error.getMessage() : ""), Toast.LENGTH_LONG).show();
+                        return;
+                    }
+
                     LinearLayout contRegistro = findViewById(R.id.rvRegistro);
                     contRegistro.removeAllViews();
 
@@ -651,8 +684,6 @@ public class CajaActivity extends AppCompatActivity {
                         View fila = getLayoutInflater().inflate(R.layout.item_registro, contRegistro, false);
                         TextView tvUsuario = fila.findViewById(R.id.tvUsuario);
                         ((TextView) fila.findViewById(R.id.tvFecha)).setText(fecha);
-
-                        // Poner el nombre de la tarjeta
 
                         if (uidTarjeta != null) {
                             db.collection("cajas").document(cajaId)
@@ -679,12 +710,8 @@ public class CajaActivity extends AppCompatActivity {
 
                     // Si hay muchos registros, solo se ven los primeros y sale "Ver más"
                     VerMasHelper.aplicar(this, contRegistro, MAX_VISIBLES);
-                })
-                .addOnFailureListener(this, e ->
-                        Toast.makeText(this, "Error en el registro: " + e.getMessage(),
-                                Toast.LENGTH_LONG).show());
+                });
     }
-
     private void cerrar() {
         finish();
         overridePendingTransition(R.anim.entrar_izquierda, R.anim.salir_derecha);

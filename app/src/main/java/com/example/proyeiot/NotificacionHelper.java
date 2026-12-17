@@ -18,47 +18,41 @@ public class NotificacionHelper {
 
     private static final String CANAL = "aperturas";
 
-    public static void avisarApertura(Context ctx, String nombreCaja, String tarjeta) {
-
-        //Switch de ajustes de mostrar notificaciones
+    public static void avisarApertura(Context ctx, String cajaId, String nombreCaja, String tarjeta) {
         SharedPreferences prefs = ctx.getSharedPreferences("AjustesApp", Context.MODE_PRIVATE);
-        boolean notisActivadas = prefs.getBoolean("notificaciones", true);
 
-        if (!notisActivadas) {
-            return; // Si están desactivadas, sale sin enviar la notificación
+        // 1. FILTRO GLOBAL (Switch de Configuración App)
+        if (!prefs.getBoolean("notificaciones", true)) {
+            return; // Si el switch global está en OFF, cancela todas las notificaciones
         }
 
+        // 2. FILTRO LOCAL (Switch de esta caja concreta)
+        if (!prefs.getBoolean("notif_caja_" + cajaId, true)) {
+            return; // Si el switch de esta caja está en OFF, no envía la notificación
+        }
 
-        // En Android 13+ hace falta el permiso de notificaciones
-        if (Build.VERSION.SDK_INT >= 33
-                && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+        // Permiso de Android 13+
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
 
-        NotificationManager nm =
-                (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel canal = new NotificationChannel(
-                    CANAL, "Aperturas de caja", NotificationManager.IMPORTANCE_HIGH);
-            canal.setDescription("Avisos cuando alguien abre tu caja con el NFC");
+            NotificationChannel canal = new NotificationChannel(CANAL, "Aperturas de caja", NotificationManager.IMPORTANCE_HIGH);
+            canal.setDescription("Avisos cuando alguien abre o cierra la caja");
             nm.createNotificationChannel(canal);
         }
 
-        // Al tocar la notificación se abre la lista de cajas
         Intent intent = new Intent(ctx, cajasActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(
-                ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pi = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
         Notification n = new NotificationCompat.Builder(ctx, CANAL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
                 .setContentTitle("Caja abierta")
                 .setContentText("Alguien ha abierto tu caja \"" + nombreCaja + "\"")
                 .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText("Alguien ha abierto tu caja \"" + nombreCaja
-                                + "\" con la tarjeta " + tarjeta))
+                        .bigText("Alguien ha abierto tu caja \"" + nombreCaja + "\" con la tarjeta " + tarjeta))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(pi)
@@ -66,4 +60,43 @@ public class NotificacionHelper {
 
         nm.notify((int) System.currentTimeMillis(), n);
     }
+
+
+    public static void avisarCierre(Context ctx, String cajaId, String nombreCaja) {
+        SharedPreferences prefs = ctx.getSharedPreferences("AjustesApp", Context.MODE_PRIVATE);
+
+        // 1. FILTRO GLOBAL
+        if (!prefs.getBoolean("notificaciones", true)) return;
+
+        // 2. FILTRO LOCAL DE ESTA CAJA
+        if (!prefs.getBoolean("notif_caja_" + cajaId, true)) return;
+
+        // Permiso de Android 13+
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel canal = new NotificationChannel(CANAL, "Aperturas de caja", NotificationManager.IMPORTANCE_HIGH);
+            nm.createNotificationChannel(canal);
+        }
+
+        Intent intent = new Intent(ctx, cajasActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pi = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification n = new NotificationCompat.Builder(ctx, CANAL)
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .setContentTitle("Caja cerrada")
+                .setContentText("La caja \"" + nombreCaja + "\" se ha cerrado correctamente")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .build();
+
+        nm.notify((int) System.currentTimeMillis(), n);
+    }
+
+
 }

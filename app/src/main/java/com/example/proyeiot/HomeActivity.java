@@ -45,8 +45,6 @@ public class HomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
-        SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
-        ConfigActivity.aplicarEscalaTexto(this, prefs.getInt("paso_fuente", 1));
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
@@ -173,6 +171,9 @@ public class HomeActivity extends AppCompatActivity {
                         .set(datos, SetOptions.merge())
                         .addOnSuccessListener(unused -> {
                             if (isFinishing() || isDestroyed()) return;
+                            SharedPreferences prefs = getSharedPreferences("AjustesApp", MODE_PRIVATE);
+                            prefs.edit().putString("fotoBase64_local", base64).apply();
+
                             Glide.with(this).load(bytes).centerCrop().into(ivFoto);
                             Toast.makeText(this, "Foto actualizada", Toast.LENGTH_SHORT).show();
                         })
