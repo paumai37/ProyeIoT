@@ -82,6 +82,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     void CloseSesion(View v) {
+        VigilanciaService.detenerTodo(this);
         FirebaseAuth.getInstance().signOut();
         startActivity(new Intent(HomeActivity.this, MainActivity.class));
         overridePendingTransition(0, 0);

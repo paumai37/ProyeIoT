@@ -54,19 +54,10 @@ import java.util.function.Consumer;
 
 public class CajaActivity extends AppCompatActivity {
 
-    private String ultimoUid = "sin_uid";
     private FirebaseFirestore db;
     private String cajaId;
 
-    // Detector (UDP)
-    private boolean sensorDetectado = false;
-    private static final String TAG = "UDP";
-    private static final int PUERTO = 5005;
-    private static final int PUERTO_FOTO = 5009;
-    private FotoUdpReceiver receptorFoto;
-    private UdpReceiver receptor;
     private SwitchCompat switchBloquear;
-    private volatile boolean recibiendoDatos = false;
 
     // Cuántas filas se ven antes de pulsar "Ver más"
     private static final int MAX_VISIBLES = 5;
@@ -114,91 +105,7 @@ public class CajaActivity extends AppCompatActivity {
         findViewById(R.id.tvDescripcion).setOnClickListener(v -> editarDescripcion());
         findViewById(R.id.btnAnadirUsuario).setOnClickListener(v -> anadirUsuario());
 
-        // --- Escucha UDP del sensor (se controla con el switch de bloquear) ---
         switchBloquear = findViewById(R.id.switchBloquear);
-
-        receptor = new UdpReceiver(PUERTO, new UdpReceiver.Listener() {
-            @Override
-            public void alRecibir(String mensaje, String ipOrigen) {
-                recibiendoDatos = true;
-                Log.d(TAG, ipOrigen + " → " + mensaje);
-
-                // dist: o uid: significa que el sensor está conectado
-                if (!sensorDetectado && (mensaje.startsWith("dist:") || mensaje.startsWith("uid:"))) {
-                    sensorDetectado = true;
-                    Toast.makeText(CajaActivity.this, "Sensor detectado", Toast.LENGTH_SHORT).show();
-                }
-
-                if (mensaje.startsWith("uid:")) {
-                    ultimoUid = mensaje.substring(4);
-                    Toast.makeText(CajaActivity.this,
-                            "Tarjeta: " + mensaje.substring(4), Toast.LENGTH_SHORT).show();
-
-                    // Notificación: alguien ha abierto la caja con el NFC
-                    NotificacionHelper.avisarApertura(
-                            CajaActivity.this,
-                            cajaId,
-                            ((TextView) findViewById(R.id.tvNombreCaja)).getText().toString(),
-                            mensaje.substring(4));
-                }
-
-                if (mensaje.startsWith("dist:")) {
-                    try {
-                        float distancia = Float.parseFloat(mensaje.substring(5));
-                        if (distancia < 6) {
-                            Toast.makeText(CajaActivity.this, "Caja cerrada", Toast.LENGTH_SHORT).show();
-                        }
-
-                        String nombreCaja = ((TextView) findViewById(R.id.tvNombreCaja)).getText().toString();
-                        NotificacionHelper.avisarCierre(CajaActivity.this, cajaId, nombreCaja);
-
-                    } catch (NumberFormatException e) {
-                        Toast.makeText(CajaActivity.this, "error en caja", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            }
-
-            @Override
-            public void alFallar(Exception e) {
-                // No tocamos el switch: cambiarlo escribiría en Firestore
-                Toast.makeText(CajaActivity.this,
-                        "Error UDP: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-        });
-
-        receptorFoto = new FotoUdpReceiver(PUERTO_FOTO, new FotoUdpReceiver.Listener() {
-            @Override
-            public void alRecibirFoto(byte[] jpeg, int evento, int frameId) {
-                Log.d("FOTO", "foto completa: " + jpeg.length + " bytes");
-                if (isFinishing()) return;
-
-                // Primero comprobamos que la imagen es válida: no guardamos basura
-                Bitmap bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
-                if (bmp == null) {
-                    Toast.makeText(CajaActivity.this, "Foto incompleta", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                new Handler(Looper.getMainLooper()).postDelayed(CajaActivity.this::cargarRegistro, 5000);
-
-                ImageView iv = new ImageView(CajaActivity.this);
-                iv.setImageBitmap(bmp);
-                new AlertDialog.Builder(CajaActivity.this)
-                        .setTitle("Foto")
-                        .setView(iv)
-                        .setPositiveButton("Cerrar", null)
-                        .show();
-            }
-
-            @Override
-            public void alFallar(Exception e) {
-                Toast.makeText(CajaActivity.this, "Error foto UDP: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-        });
-        receptorFoto.iniciar();
-
-
-
 
         // Botón atrás del móvil -> lista de cajas, con animación
         getOnBackPressedDispatcher().addCallback(this,
@@ -253,45 +160,6 @@ public class CajaActivity extends AppCompatActivity {
     }
 
 
-    // Guarda la foto y su registro a la vez: o se guardan los dos o ninguno
-    private void guardarFoto(byte[] jpeg) {
-        DocumentReference cajaRef = db.collection("cajas").document(cajaId);
-        DocumentReference fotoRef = cajaRef.collection("fotos").document();
-        DocumentReference registroRef = cajaRef.collection("registros").document();
-
-        Map<String, Object> datosFoto = new HashMap<>();
-        datosFoto.put("foto", Base64.encodeToString(jpeg, Base64.NO_WRAP));
-
-        Map<String, Object> registro = new HashMap<>();
-        registro.put("usuario", ultimoUid);
-        registro.put("fecha", FieldValue.serverTimestamp());
-        registro.put("fotoId", fotoRef.getId());
-
-        WriteBatch batch = db.batch();
-        batch.set(fotoRef, datosFoto);
-        batch.set(registroRef, registro);
-
-        batch.commit()
-                .addOnSuccessListener(x -> cargarRegistro())   // refresca la lista de accesos
-                .addOnFailureListener(e -> Toast.makeText(CajaActivity.this,
-                        "No se pudo guardar la foto: " + e.getMessage(), Toast.LENGTH_LONG).show());
-    }
-
-    // Firestore limita cada documento a 1 MiB y Base64 pesa un 33 % más que el JPEG.
-    // Si la foto es grande, se reduce hasta que quepa con margen.
-    private byte[] ajustarTamano(byte[] jpeg, Bitmap bmp) {
-        final int MAX_BYTES = 700_000;
-        byte[] resultado = jpeg;
-        Bitmap b = bmp;
-        while (resultado.length > MAX_BYTES && b.getWidth() > 320) {
-            b = Bitmap.createScaledBitmap(b, b.getWidth() * 3 / 4, b.getHeight() * 3 / 4, true);
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            b.compress(Bitmap.CompressFormat.JPEG, 70, out);
-            resultado = out.toByteArray();
-        }
-        return resultado;
-    }
-
     private void verFoto(String fotoId) {
         db.collection("cajas").document(cajaId).collection("fotos").document(fotoId).get()
                 .addOnSuccessListener(this, d -> {
@@ -318,55 +186,50 @@ public class CajaActivity extends AppCompatActivity {
                         Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
-    private void buscarSensor() {
-        recibiendoDatos = false;
-        new Thread(() -> {
-            try (DatagramSocket s = new DatagramSocket()) {
-                s.setBroadcast(true);
-                byte[] hola = "HOLA".getBytes(StandardCharsets.UTF_8);
-                DatagramPacket p = new DatagramPacket(
-                        hola, hola.length,
-                        InetAddress.getByName("255.255.255.255"), 4210);
-
-                for (int i = 0; i < 15 && !recibiendoDatos; i++) {
-                    s.send(p);
-                    Thread.sleep(2000);
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Error buscando sensor", e);
-            }
-        }).start();
-    }
-
     private void iniciarEscucha() {
-        if (receptor.estaActivo()) return;   // evita arrancarla dos veces
-        sensorDetectado = false;
-        receptor.iniciar();
-        buscarSensor();
+        VigilanciaService.iniciar(this, cajaId,
+                ((TextView) findViewById(R.id.tvNombreCaja)).getText().toString());
     }
 
     private void detenerEscucha() {
-        receptor.detener();
+        VigilanciaService.detener(this, cajaId);
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        // Al volver a la pantalla, retoma la escucha si el switch está en ON
-        if (switchBloquear != null && switchBloquear.isChecked()) iniciarEscucha();
+        VigilanciaService.oyente = new VigilanciaService.Oyente() {
+            @Override
+            public void alMensaje(String mensaje) {
+                if (mensaje.startsWith("uid:")) {
+                    Toast.makeText(CajaActivity.this, "Tarjeta: " + mensaje.substring(4),
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void alFoto(Bitmap bmp) {
+                if (isFinishing() || !cajaId.equals(VigilanciaService.cajaActiva)) return;
+                ImageView iv = new ImageView(CajaActivity.this);
+                iv.setImageBitmap(bmp);
+                new AlertDialog.Builder(CajaActivity.this)
+                        .setTitle("Foto")
+                        .setView(iv)
+                        .setPositiveButton("Cerrar", null)
+                        .show();
+            }
+
+            @Override
+            public void alError(String error) {
+                Toast.makeText(CajaActivity.this, error, Toast.LENGTH_LONG).show();
+            }
+        };
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        detenerEscucha();   // solo para el socket; el switch y Firestore no se tocan
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (receptor != null) receptor.detener();
-        if (receptorFoto != null) receptorFoto.detener();
+        VigilanciaService.oyente = null;   // el servicio sigue escuchando
     }
 
     // Descripción, interruptor, objetos y usuarios

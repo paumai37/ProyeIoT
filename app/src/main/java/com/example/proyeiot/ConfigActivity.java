@@ -86,9 +86,13 @@ public class ConfigActivity extends AppCompatActivity {
 
         // Interruptor de notificaciones
         Switch switchNotis = findViewById(R.id.switch1);
-        switchNotis.setChecked(prefs.getBoolean("notificaciones", true));
-        switchNotis.setOnCheckedChangeListener((buttonView, isChecked) ->
-                prefs.edit().putBoolean("notificaciones", isChecked).apply());
+        boolean notisActivas = prefs.getBoolean("notificaciones", true);
+        switchNotis.setChecked(notisActivas);
+        switchNotis.setText(notisActivas ? "ON " : "OFF ");
+        switchNotis.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            switchNotis.setText(isChecked ? "ON " : "OFF ");
+            prefs.edit().putBoolean("notificaciones", isChecked).apply();
+        });
     }
 
     private void volverAAjustes() {

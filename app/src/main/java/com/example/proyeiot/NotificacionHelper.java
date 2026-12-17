@@ -98,5 +98,25 @@ public class NotificacionHelper {
         nm.notify((int) System.currentTimeMillis(), n);
     }
 
+    public static void avisarFoto(Context ctx, String cajaId, String nombreCaja) {
+        SharedPreferences prefs = ctx.getSharedPreferences("AjustesApp", Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("notificaciones", true)) return;
+        if (!prefs.getBoolean("notif_caja_" + cajaId, true)) return;
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
 
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel(
+                    CANAL, "Aperturas de caja", NotificationManager.IMPORTANCE_HIGH));
+        }
+
+        nm.notify((int) System.currentTimeMillis(), new NotificationCompat.Builder(ctx, CANAL)
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setContentTitle("Nueva foto")
+                .setContentText("Ha llegado una foto de la caja \"" + nombreCaja + "\"")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .build());
+    }
 }
